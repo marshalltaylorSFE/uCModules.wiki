@@ -11,6 +11,7 @@ Components are expected to be used within a custom `Panel` object which uses an 
 The user's implementation exists in a class that inherits `Panel` to gain the functions `add(...)` and `freshenComponents( msTicksDelta )`.
 
 To use the system as intended,
+
 * put components in as members of a class that inherits `Panel`
 * Within the constructor,
   * call each component's `setHardware(...)` function and apply settings to the components themselves if desired.
@@ -20,27 +21,152 @@ To use the system as intended,
 
 The component descriptions below summarize how to use the specific implementations of the common functions.
 
-## Functions
+## PanelComponent Classes
 
-### Button
+### class Button
 
-`void setHardware( GenericHardwareDescription * input, bool invertInput );`
+* Initialization
+  * `void setHardware( GenericHardwareDescription * input, bool invertInput )`  
+  Parameters:
+    * `ArduinoDigitalIn( int inputPin )`
+    * Default is 0, pass 1 to invert.
+* Status
+  * `bool hasFreshData( void )`  
+  Call to check if any flags are pending.
+  * `uint8_t serviceRisingEdge( void )`
+  * `uint8_t serviceFallingEdge( void )`
+  * `uint8_t serviceHoldRisingEdge( void )`
+  * `uint8_t serviceHoldFallingEdge( void )`  
+  Call to check if an individual action is pending.
+* Data
+  * `buttonState_t getState( void )`  
+  Returns `BUTTONOFF`, `BUTTONON`, or `BUTTONHOLD`
 
-* Pass hardware object that defines the hardware interface.
-  * myButton.setHardware(new ArduinoDigitalIn( PIN_NAME ), INVERSION_STATE );
+### class Led
 
-`bool hasFreshData( void );`
-* void freshen( uint16_t msTickDelta );
-* buttonState_t getState( void );
-* uint8_t serviceRisingEdge( void );
-* uint8_t serviceFallingEdge( void );
-* uint8_t serviceHoldRisingEdge( void );
-* uint8_t serviceHoldFallingEdge( void );
+* Initialization
+  * `void setHardware( GenericHardwareDescription * input, bool invertInput )`  
+  Parameters:
+    * `ArduinoDigitalOut( int inputPin )`
+    * Default is 0, pass 1 to invert.
+* Data
+  * `ledState_t getState( void )`  
+  Returns `LEDON`, `LEDOFF`, `LEDFLASHING` or, `LEDFLASHINGFAST`
+  * `void setState( ledState_t )`  
+  Pass `LEDON`, `LEDOFF`, `LEDFLASHING` or, `LEDFLASHINGFAST`
 
-### Led
+### Knobs
 
-### Forms
+Knobs are more variable than the other two, and thus use a hidden parent class with common functions, with a specific implementation for the various types.
 
-### Interface
+**Common Functions (KnobParentClass)**
 
-### Knob
+* Initialization
+  * `void setHardware( GenericHardwareDescription * input );`  
+  Parameters:
+    * `ArduinoAnalogIn( int inputPin )`
+* Status
+  * `bool serviceChanged( void )`  
+  Call to see if new read is available.  Calling this clears a data pending state.
+
+**class Simple8BitKnob**
+* Data
+  * `uint8_t getState( void )`  
+  Returns knob value as uint8
+
+**class Simple10BitKnob**
+* Initialization
+  * `void setHysteresis( uint8_t )`  
+  Pass number of ADC counts to use for a simple comparetor type hysteresis.  
+  Can be called at any time.  
+  Default value: 2
+* Data
+  * `uint16_t getState( void )`  
+  Returns knob value as uint10
+
+**class Complex10BitKnob**
+* Initialization  
+  Limit the input range, and apply scaling high and low values for the various types of data getters.
+  * `void setLowerKnobVal( uint16_t input )`  
+    Default value: 0
+  * `void setUpperKnobVal( uint16_t input )`  
+    Default value: 1023
+  * `void setLowerFloatVal( float input )`  
+    Default value: -1.0
+  * `void setUpperFloatVal( float input )`  
+    Default value: 1.0
+  * `void setLowerIntVal( int16_t input )`  
+    Default value: -32768
+  * `void setUpperIntVal( int16_t input )`  
+    Default value: 32767
+  * `void setLowerUIntVal( uint16_t input )`  
+    Default value: 0
+  * `void setUpperUIntVal( uint16_t input )`  
+    Default value: 65535
+* Data
+  * `uint16_t getState( void )`  
+  Returns knob value as uint10
+  * `uint8_t getAsUInt8( void )`  
+  Returns knob value as uint8
+  * `int16_t getAsInt16( void )`  
+  Returns knob position scaled to the integer output range.
+  * `uint16_t getAsUInt16( void )`  
+  Returns knob position scaled to the unsigned integer output range.
+  * `float getAsFloat( void )`  
+  Returns knob position scaled to the floating point output range.
+
+  
+
+**class Hysteresis10BitKnob**
+
+This knob class has all the features of `Complex10BitKnob` with the addition of hysteresis and averaging.
+
+* Initialization
+  * `void setHysteresis( uint8_t input )`  
+  Pass number of ADC counts to use for a simple comparetor type hysteresis.  
+  Can be called at any time.  
+  Default value: 20
+  * `void setSamplesAveraged( uint8_t input )`  
+  Pass number of samples to average for each output read.  
+  Range: 0 to 15  
+  Default value: 7  
+  Can be called at any time.
+
+**class Windowed10BitKnob**
+
+This knob class has all the features of `Complex10BitKnob` with the addition of windowing and averaging.
+
+* Initialization
+  * `void setWindow( int16_t input )`  
+  Pass number of ADC counts to use as a noise window.  
+  Range: 0 to about 900, keep below 1/2 ADC range
+  Default value: 50
+  Can be called at any time.  
+  * `void setSamplesAveraged( uint8_t input )`  
+  Pass number of samples to average for each output read.  
+  Range: 0 to 15  
+  Default value: 7  
+  Can be called at any time.
+
+### Example
+	{ //init function
+		myButton.setHardware(new ArduinoDigitalIn( 3 ), 1);
+		add( &myButton );
+    }
+    
+    } //Logic
+		if( myButton.serviceRisingEdge() )
+		{
+			nextState = POn;
+		}
+	}
+
+	{ //init function
+		myLed.setHardware(new ArduinoDigitalOut( 2 ), 0);
+		add( &myLed );
+    }
+    
+    } //Logic
+		myLed.setState(LEDFLASHING);
+	}
+
