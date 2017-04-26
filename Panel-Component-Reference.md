@@ -19,7 +19,14 @@ To use the system as intended,
 * Supply user code that accesses the components from the custom panel class.
 * Periodically call `freshenComponents( msTicksDelta )` and pass the number of milliseconds since the last time it was called.
 
-The component descriptions below summarize how to use the specific implementations of the common functions.
+## class Panel
+
+The class `Panel` is used to contain panel components, and has two base functions that are called from the user's program space.  It needs to be inherited for use
+
+* `void add( PanelComponent * inputComp )`  
+  Pass a component by reference.  The component should be a class member of the subclass of `Panel`  
+* `void freshenComponents( uint16_t msTicksDelta )`  
+  Call from within the subclass and pass the number of milliseconds since the last time it was called.
 
 ## PanelComponent Classes
 
@@ -148,25 +155,45 @@ This knob class has all the features of `Complex10BitKnob` with the addition of 
   Default value: 7  
   Can be called at any time.
 
-### Example
-	{ //init function
-		myButton.setHardware(new ArduinoDigitalIn( 3 ), 1);
-		add( &myButton );
-    }
-    
-    } //Logic
-		if( myButton.serviceRisingEdge() )
+## Example
+
+The individual components are added as members to a custom panel class
+
+	class KnobPanel : public Panel
+	{
+	public:
+		KnobPanel( void );
+		void reset( void );
+		void tickStateMachine( int msTicksDelta );
+		
+	private:
+		//Internal Panel Components
+		Windowed10BitKnob myKnob;
+	
+		//State machine stuff  
+		PStates state;
+	
+	};
+
+In the implementation of the custom class, the components are configured, then 'added'.  A periodic call to tickStateMachine updates the panel, and checks for a changed knob.
+
+	KnobPanel::KnobPanel( void )
+	{
+		myKnob.setHardware(new ArduinoAnalogIn( A0 ));
+		add( &myKnob );
+		
+		state = PInit;
+	}
+	
+	void KnobPanel::tickStateMachine( int msTicksDelta )
+	{
+		freshenComponents( msTicksDelta );
+		
+		//***** PROCESS THE LOGIC *****//
+		if( myKnob.serviceChanged() )
 		{
-			nextState = POn;
+			Serial.print("knob: ");
+			Serial.println(myKnob.getState());
 		}
+	
 	}
-
-	{ //init function
-		myLed.setHardware(new ArduinoDigitalOut( 2 ), 0);
-		add( &myLed );
-    }
-    
-    } //Logic
-		myLed.setState(LEDFLASHING);
-	}
-
