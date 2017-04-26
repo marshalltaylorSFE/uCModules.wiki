@@ -1,8 +1,16 @@
-# uCModules
-
 uCModules is an Arduino library for accomplishing common tasks on microcontrollers.  It is C++ code and is easy to port to other platforms, and has been tested on the 328p and Teensy 3.1.
 
 Use the sidebar to navigate the pages of this wiki.
+
+### Index and wiki status:
+
+* [Circular Buffer]() -- To do
+* [Flag Messenger]() -- To do
+* [Time and scheduling]() -- To do
+* The panel system:
+  * [Usage and Component Reference](https://github.com/marshalltaylorSFE/uCModules/wiki/Panel-Component-Reference)
+  * [Class Diagrams](https://github.com/marshalltaylorSFE/uCModules/wiki/Panel-Component-Class-Diagrams)
+* [Releases]() -- To do
 
 ## Things you'll find in the uCModules Library
 
