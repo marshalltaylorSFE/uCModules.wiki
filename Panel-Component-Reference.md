@@ -1,6 +1,10 @@
 ## Concepts
 
-All components have a `setHardware(...)` function that is used to give a hardware interface object to a component.
+All components have a `setHardware(...)` function that is used to give a hardware interface object to a component.  
+
+Hardware objects take a form that should match the type of component they are given to (give a digital input object to a button and not an LED) and can be constructed right inside the `setHardware` call using `new`.
+
+If implementing new hardware interfaces, look into the /src/HardwareInterfaces.h and /src/HardwareInterfaces.cpp, and copy the ones from there.
 
 Components are expected to be used within a custom `Panel` object which uses an internal linked list to keep track of components and periodicly update them in bulk.
 
@@ -16,20 +20,27 @@ To use the system as intended,
 
 The component descriptions below summarize how to use the specific implementations of the common functions.
 
-## Button functions
+## Functions
 
-### Forms
+### Button
 
-### 
+`void setHardware( GenericHardwareDescription * input, bool invertInput );`
 
-## Led
+* Pass hardware object that defines the hardware interface.
+  * myButton.setHardware(new ArduinoDigitalIn( PIN_NAME ), INVERSION_STATE );
+
+`bool hasFreshData( void );`
+* void freshen( uint16_t msTickDelta );
+* buttonState_t getState( void );
+* uint8_t serviceRisingEdge( void );
+* uint8_t serviceFallingEdge( void );
+* uint8_t serviceHoldRisingEdge( void );
+* uint8_t serviceHoldFallingEdge( void );
+
+### Led
 
 ### Forms
 
 ### Interface
 
-## Knob
-
-### Forms
-
-### Interface
+### Knob
