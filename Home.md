@@ -1,18 +1,6 @@
-# uCModules
+# uCModules Wiki
 
-uCModules is an Arduino library for accomplishing common tasks on microcontrollers.  It is C++ code and is easy to port to other platforms, and has been tested on the 328p and Teensy 3.1.
-
-Use the sidebar to navigate the pages of this wiki.
-
-### Index and wiki status:
-
-* [Circular Buffer](https://github.com/marshalltaylorSFE/uCModules/wiki/Circular-Buffer) -- To do
-* [Flag Messenger](https://github.com/marshalltaylorSFE/uCModules/wiki/Flag-Messenger) -- To do
-* [Time and scheduling](https://github.com/marshalltaylorSFE/uCModules/wiki/Timers) -- To do
-* The panel system:
-  * [Usage and Component Reference](https://github.com/marshalltaylorSFE/uCModules/wiki/Panel-Component-Reference)
-  * [Class Diagrams](https://github.com/marshalltaylorSFE/uCModules/wiki/Panel-Component-Class-Diagrams)
-* [Release Information](https://github.com/marshalltaylorSFE/uCModules/wiki/Release-Information) -- To do
+uCModules is an Arduino library for accomplishing common tasks on microcontrollers.  It aims to be portable across microcontroller compilers and has been tested on the 328p and Teensy 3.1.
 
 ## Things you'll find in the uCModules Library
 
@@ -21,14 +9,14 @@ Use the sidebar to navigate the pages of this wiki.
 * A circular buffer template.
 * A simple count/threshold-hit counter.
 * A system for dealing with real components like knobs, switches, and LEDs.
-  * Formed with container for panel components, and a container for panel logic and operation.
+  * Supplies container for panel components
   * Abstracted component logic.
   * Abstracted hardware layer.
   * Extendable from the user project space.
 
 ## Examples
 
-The best way to get started is to try the examples on an UNO.  Some of the subtle benefits are lost on such simple examples, but it is recommended to read the example code in conjunction with this wiki.
+These examples run on an Uno with a handful of components.
 
 * Panel Components:
   * **ButtonBlinker** - Demonstration of 1 button and 1 led, with state machine.
@@ -41,5 +29,8 @@ The best way to get started is to try the examples on an UNO.  Some of the subtl
   * **timerModule32Template** - Same as example sketch with only a single timer, debugTimer, at 1 second
   * **timerModuleExample** - Example XORing 3 timers on the LED pin using mS counts with 16 bit counters
   * **timerModuleTemplate** - Same as example sketch with only a single timer, debugTimer, at 1 second
+
+These Projects show how the features work together.
+
 * Full systems: (Beta only)
   * **LightMeter** - Extends PanelComponents and HardwareInterfaces, includes TeensyView, Encoder, and TSL2561.
