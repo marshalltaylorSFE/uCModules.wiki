@@ -5,4 +5,4 @@
 * The panel system:
   * [Usage and Component Reference](https://github.com/marshalltaylorSFE/uCModules/wiki/Panel-Component-Reference)
   * [Class Diagrams](https://github.com/marshalltaylorSFE/uCModules/wiki/Class-Diagrams)
-* [Release Information](https://github.com/marshalltaylorSFE/uCModules/wiki/Release-Information)
+* [Releases](https://github.com/marshalltaylorSFE/uCModules/releases)
